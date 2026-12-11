@@ -68,19 +68,19 @@ y_limits <- c(27, 38.1)
 plot_1a<-ggplot(profiles)+
   geom_line(aes(minute,setpoint,color=profile))+
   xlab("Time (Minutes)")+
-  ylab("Temperature (°C)")+
+  ylab("Temperature Treatment (°C)")+
   theme_classic(base_size=8)+
   scale_x_continuous(breaks=seq(0,385,60), limits = x_limits)+
   scale_y_continuous(breaks=seq(27,38,1), limits = y_limits)+
-  scale_color_discrete(name="Treatment (°C)")+
+  scale_color_discrete(name="Temperature Treatment (°C)")+
   theme(legend.position = "right")+
   guides(color=guide_legend(reverse=TRUE));plot_1a
 
 plot_1b<-ggplot(actual_temperature)+
   geom_line(aes(duration,temp,color=treatment))+
   xlab("Time (Minutes)")+
-  ylab("Temperature (°C)")+
-  scale_color_discrete(name="Treatment (°C)")+
+  ylab("Temperature Treatment(°C)")+
+  scale_color_discrete(name="Temperature Treatment (°C)")+
   theme_classic(base_size = 8)+
   theme(axis.ticks.y = element_line(), plot.margin = margin(0, 0, 0, 0, "cm"), legend.position = "right")+
   scale_x_continuous(breaks=seq(0,385,60),limits = x_limits)+
@@ -95,7 +95,7 @@ compare<-plot_grid(plot_1a+theme(legend.position="none", plot.margin = margin(0,
                    plot_1b+theme(legend.position = "none",axis.ticks.y=element_line(),
                                  plot.margin = margin(0, 0, 0, 0.5, "cm")),
                    nrow = 1, ncol=2, labels = c("A", "B"), hjust = c(-0.5,0.5), align='hv', scale=0.9)
-plot_1c<-plot_grid(compare, legend, rel_widths = c(0.6, 0.1))
+plot_1c<-plot_grid(compare, legend, rel_widths = c(0.6, 0.17))
 plot_1c
 
 ggsave("output/plot_1c.pdf",
@@ -218,7 +218,7 @@ average_grow_out_temp
 water_temp_growout_plot <- ggplot(himb_temp_grow_out_full)+
   geom_line(aes(date,temperature))+
   xlab("Date")+
-  ylab("Temperature (°C)")+
+  ylab("Temperature Treatment (°C)")+
   theme_classic(base_size = 8)+
   geom_vline(xintercept=as.numeric(ymd_hm("2021-08-12 00:00")),linetype="dashed",color="green",size=0.5)+
   #geom_vline(xintercept=as.numeric(ymd_hm("2022-01-26 00:00")),linetype="dashed",color="red",size=0.5)+
@@ -309,17 +309,17 @@ larval_survivorship_trt_ctrl_contrast
 ```{r, fig.width=5.5, fig.height=3.5}
 
 larval_survivorship_plot <- ggplot(larval_survivorship)+
-  geom_jitter(aes(treatment, alive, color=as.factor(time)),height = 0, width = 0.4)+
+  geom_point(aes(treatment, alive, color=as.factor(time)))+
   geom_smooth(aes(treatment, alive, color=as.factor(time),fill=as.factor(time)),alpha=0.2)+ 
   scale_x_continuous(breaks=seq(27,38,1))+
   scale_y_continuous(breaks=seq(0,30,5))+
-  xlab("Treatment (°C)")+
+  xlab("Temperature Treatment (°C)")+
   ylab("Number of Intact Larvae")+
   scale_color_discrete("Time (Hours)")+
   scale_fill_discrete("Time (Hours)")+
   theme_classic(base_size = 8)+
   theme(legend.position = c(0.14,0.20),legend.title = element_text (size=8))+
-  annotate("text",27,15,label="Treatment p<0.001\nTime p<0.001\nTreatment*Time p<0.001",hjust=0, size=2.89)
+  annotate("text",27,15,label="Temperature Treatment p<0.001\nTime p<0.001\nTemperature Treatment*Time p<0.001",hjust=0, size=2.89)
 
 larval_survivorship_plot
 
@@ -376,6 +376,7 @@ larval_survivorship_anova_word<-flextable(larval_survivorship_anova)%>%
   colformat_double(j="χ²",digits=3)%>%
   flextable::font(fontname="Times New Roman",part="all")%>%
   fontsize(size=12,part="all")%>%
+  add_footer_lines(values="glmmTMB(cbind(alive,dead)~as.factor(treatment)*as.factor(time),family = betabinomial")%>%
   set_caption("Table S3. Beta-binomial model results for larval survivorship.")%>%
   bold(part="header")%>%
   align(align="center",part="all")%>%
@@ -496,12 +497,12 @@ initial_settlement_plot <- ggplot(initial_settlement)+
   geom_hline(aes(yintercept = 1.041667), linetype="dashed",size=0.5)+
   geom_point(aes(treatment, average, color=as.factor(treatment)),size=4,pch=21,fill="white", stroke=1)+
   scale_x_continuous(breaks=seq(27,38,1))+
-  xlab("Temperature (°C)")+
-  ylab("Settled Juveniles (1 Week)")+
-  scale_color_discrete("Treatment (°C)")+
+  xlab("Temperature Treatment (°C)")+
+  ylab("Individual Polyps (1 Week)")+
+  scale_color_discrete("Temperature Treatment (°C)")+
   theme_classic(base_size = 8)+
   theme(legend.position = "none")+
-  annotate("text",27,15,label="Treatment p<0.001",hjust=0, size=2.98)+
+  annotate("text",27,15,label="Temperature Treatment p<0.001",hjust=0, size=2.98)+
   map(x_positions_1, ~annotate("text", .x, -1, label="***", size=5))+
   map(x_positions_2, ~annotate("text", .x, -1, label="**", size=5))+
   map(x_positions_3, ~annotate("text", .x, -1, label="*", size=5))
@@ -558,6 +559,7 @@ initial_settlement_anova_word<-flextable(initial_settlement_anova)%>%
   colformat_double(j="χ²",digits=3)%>%
   flextable::font(fontname="Times New Roman",part="all")%>%
   fontsize(size=12,part="all")%>%
+  add_footer_lines(values="glm.nb(spat~as.factor(treatment)")%>%
   set_caption("Table S7. Negative-binomial model results for initial settlement.")%>%
   bold(part="header")%>%
   align(align="center",part="all")%>%
@@ -573,14 +575,14 @@ initial_settlement_emmeans_table<-summary(emm_treatment_ambient)%>%
   as.data.frame()%>%
   select(treatment,response,SE,asymp.LCL,asymp.UCL)%>%
   rename(`Treatment (°C)`=treatment,
-         `Estimated Settlers per Plug`=response,
+         `Estimated Individual Polyps per Plug`=response,
          `SE`=SE,
          `Lower 95% CI`=asymp.LCL,
          `Upper 95% CI`=asymp.UCL)
 
 initial_settlement_emmeans_table_word<-flextable(initial_settlement_emmeans_table)%>%
   theme_booktabs()%>%
-  colformat_double(j=c("Estimated Settlers per Plug","SE","Lower 95% CI","Upper 95% CI"),digits=3)%>%
+  colformat_double(j=c("Estimated Individual Polyps per Plug","SE","Lower 95% CI","Upper 95% CI"),digits=3)%>%
   flextable::font(fontname="Times New Roman",part="all")%>%
   fontsize(size=12,part="all")%>%
   set_caption("Table S8. Estimated initial settlement for each temperature treatment.")%>%
@@ -664,59 +666,61 @@ post_settlement_survivorship_observed<-post_settlement_survivorship%>%
             .groups="drop")%>%
   mutate(survivorship=alive/initial)
 
+post_settlement_survivorship_week <- post_settlement_survivorship%>%
+  filter(week>23)%>%
+  droplevels()
 ```
 
 ## Statistical Analysis
-
 ```{r}
-post_settlement_survivorship_model<-glmmTMB(cbind(alive,dead)~treatment*week+(1|plug),family="binomial",data=post_settlement_survivorship)
-summary(post_settlement_survivorship_model)
+post_settlement_survivorship_model_week<-glmmTMB(cbind(alive,dead)~treatment,family="betabinomial",data=post_settlement_survivorship_week)
+summary(post_settlement_survivorship_model_week)
 
-post_settlement_survivorship_res<-simulateResiduals(post_settlement_survivorship_model)
-plot(post_settlement_survivorship_res)
-post_settlement_survivorship_dispersion<-testDispersion(post_settlement_survivorship_res)
+post_settlement_survivorship_res_week<-simulateResiduals(post_settlement_survivorship_model_week)
+plot(post_settlement_survivorship_res_week)
+post_settlement_survivorship_dispersion<-testDispersion(post_settlement_survivorship_res_week)
 
-post_settlement_survivorship_anova<- car::Anova(post_settlement_survivorship_model)
-post_settlement_survivorship_anova
+post_settlement_survivorship_anova_week<- car::Anova(post_settlement_survivorship_model_week)
+post_settlement_survivorship_anova_week
 
-emm_post_settlement_survivorship_trend<-emtrends(post_settlement_survivorship_model,~treatment, var= "week", type="response")
-summary(emm_post_settlement_survivorship_trend) 
+post_settlement_survivorship_emm_week <- emmeans(post_settlement_survivorship_model_week,~ treatment)
+post_settlement_survivorship_emm_week
 
-post_settlement_survivorship_trt_ctrl_contrast <- contrast(emm_post_settlement_survivorship_trend,"trt.vs.ctrl",ref=1)
-post_settlement_survivorship_trt_ctrl_contrast
+post_settlement_survivorship_trt_ctrl_contrast_week <- contrast(post_settlement_survivorship_emm_week,"trt.vs.ctrl",ref=1)
+post_settlement_survivorship_trt_ctrl_contrast_week
 
 #gets the predicted survivorship for each treatment at each week
 #at=list(week=seq(2,24,0.1)) to created fitted smooth curves 
-post_settlement_survivorship_pred_fitted_curve<-emmeans(post_settlement_survivorship_model,~treatment|week,at=list(week=seq(1,24,0.1)),type="response")%>%
-  as.data.frame()
+post_settlement_survivorship_pred_fitted_curve_week<-emmeans(post_settlement_survivorship_model_week,~treatment)
+post_settlement_survivorship_pred_fitted_curve_week
 
+post_settlement_survivorship_pairs_week <- pairs(post_settlement_survivorship_emm_week,adjust="tukey")
+
+post_settlement_survivorship_pairs_week
 ```
+
 
 ## Plot
 
 ```{r, fig.width=5.5, fig.height=3.5}
+post_settlement_survivorship_pred_week <- summary(post_settlement_survivorship_emm_week, type = "response") %>%
+  as.data.frame() %>%
+  select(treatment,prob,asymp.LCL,asymp.UCL)
 
-post_settlement_survivorship_pred_fitted_curve_all<-post_settlement_survivorship_pred_fitted_curve%>%
-  select(treatment,week,prob)%>%
-  arrange(treatment,week)
+post_settlement_survivorship_pred_week
 
 post_settlement_survivorship_plot<-ggplot()+
-  geom_line(data=post_settlement_survivorship_pred_fitted_curve_all,
-            aes(week,prob,color=treatment,group=treatment))+
-  geom_point(data=post_settlement_survivorship_observed,
-             aes(week,survivorship,color=treatment),size=2)+
-  scale_x_continuous(breaks=c(1,2,3,5,24))+
+  geom_point(data=post_settlement_survivorship_pred_week,
+             aes(treatment,prob,color=treatment),size=2)+
+  geom_errorbar(data=post_settlement_survivorship_pred_week,
+                aes(treatment,color=treatment,ymin=asymp.LCL,ymax=asymp.UCL),
+                width=0.2)+
   scale_y_continuous(breaks=seq(0,1,0.2),limits=c(0,1))+
-  xlab("Weeks Post-settlement")+
-  ylab("Survivorship probability")+
-  scale_color_discrete("Treatment (°C)")+
-  annotate("text",1,0.4,label="Treatment p=0.097\nWeek p<0.001\nTreatment*Week p=0.009",hjust=0, size=2.98)+ #3,0.2
-  theme_classic(base_size = 8)+
-  guides(color=guide_legend(nrow=2,byrow=TRUE,title.position="top",override.aes=list(shape=16,linetype=1,size=0.7)))+
-  theme(legend.position=c(0.31,0.12),
-        legend.direction="horizontal",
-        legend.title=element_text(hjust=0),
-        legend.background=element_blank())
+  xlab("Temperature Treatment (°C)")+
+  ylab("Recruit Survivorship Probability (24 weeks)")+
+  annotate("text",12,0.95,label="Temperature Treatment p=0.009",hjust=1, size=2.98)+
+  theme_classic(base_size=8)+
+  theme(legend.position = "none")
 
 post_settlement_survivorship_plot
 
@@ -726,10 +730,12 @@ ggsave("output/post_settlement_survivorship_plot.pdf",
 
 ```
 
+
 ## Tables
 
 ```{r}
-post_settlement_survivorship_glmmtmb_table<-as.data.frame(summary(post_settlement_survivorship_model)$coefficients$cond)%>%
+
+post_settlement_survivorship_glmmtmb_table<-as.data.frame(summary(post_settlement_survivorship_model_week)$coefficients$cond)%>%
   rownames_to_column("term")%>%
   rename(`Term`=term,
          `Estimate`=Estimate,
@@ -742,14 +748,11 @@ post_settlement_survivorship_glmmtmb_table<-as.data.frame(summary(post_settlemen
 post_settlement_survivorship_glmmtmb_table_word<-flextable(post_settlement_survivorship_glmmtmb_table)%>%
   theme_booktabs()%>%
   colformat_double(j=c("Estimate","SE","z-value"),digits=3)%>%
-  add_footer_lines(values=paste0("DHARMa dispersion parameter = ",
-                                 trunc(post_settlement_survivorship_dispersion$statistic*1000)/1000,
-                                 "; p = ",
-                                 sprintf("%.3f",trunc(post_settlement_survivorship_dispersion$p.value*1000)/1000),
-                                 "."))%>%
+  add_footer_lines(values=paste0("DHARMa dispersion test statistic = ", trunc(post_settlement_survivorship_dispersion$statistic*1000)/1000,"; p = ",                                 sprintf("%.3f",trunc(post_settlement_survivorship_dispersion$p.value*1000)/1000),
+                                 ". Estimates are on the logit scale."))%>%
   flextable::font(fontname="Times New Roman",part="all")%>%
   fontsize(size=12,part="all")%>%
-  set_caption("Table S12. Binomial generalized linear mixed model coefficients for post-settlement survivorship.")%>%
+  set_caption("Table S12. Beta-binomial generalized linear model coefficients for recruit survivorship at 24 weeks.")%>%
   bold(part="header")%>%
   align(align="center",part="all")%>%
   align(j="Term",align="left",part="all")%>%
@@ -760,15 +763,13 @@ post_settlement_survivorship_glmmtmb_table_word
 save_as_docx(post_settlement_survivorship_glmmtmb_table_word,
              path="output/post_settlement_survivorship_glmmtmb_table.docx")
 
-
-post_settlement_survivorship_anova_table<-as.data.frame(post_settlement_survivorship_anova)%>%
+post_settlement_survivorship_anova_table<-as.data.frame(post_settlement_survivorship_anova_week)%>%
   rownames_to_column("effect")%>%
   rename(`Effect`=effect,
          `Chi-square`=Chisq,
          `df`=Df,
          `p-value`=`Pr(>Chisq)`)%>%
   mutate(`Effect`=case_when(`Effect`=="treatment"~"Temperature treatment",
-                            `Effect`=="week"~"Week",
                             TRUE~`Effect`))%>%
   mutate(`p-value`=case_when(`p-value`<0.001~"<0.001",
                              TRUE~sprintf("%.3f",trunc(`p-value`*1000)/1000)))
@@ -776,10 +777,11 @@ post_settlement_survivorship_anova_table<-as.data.frame(post_settlement_survivor
 post_settlement_survivorship_anova_table_word<-flextable(post_settlement_survivorship_anova_table)%>%
   theme_booktabs()%>%
   colformat_double(j="Chi-square",digits=3)%>%
-  add_footer_lines(values="Type II Wald chi-square tests from the binomial generalized linear mixed model.")%>%
+  add_footer_lines(values="Type II Wald chi-square test from the beta-binomial generalized linear model.")%>%
   flextable::font(fontname="Times New Roman",part="all")%>%
   fontsize(size=12,part="all")%>%
-  set_caption("Table S13. ANOVA for post-settlement survivorship.")%>%
+  add_footer_lines(values="glmmTMB(cbind(alive,dead)~treatment,family=betabinomial")%>%
+  set_caption("Table S13. ANOVA for recruit survivorship at 24 weeks.")%>%
   bold(part="header")%>%
   align(align="center",part="all")%>%
   align(j="Effect",align="left",part="all")%>%
@@ -790,7 +792,7 @@ post_settlement_survivorship_anova_table_word
 save_as_docx(post_settlement_survivorship_anova_table_word,
              path="output/post_settlement_survivorship_anova_table.docx")
 
-post_settlement_survivorship_trt_ctrl_contrast_table<-as.data.frame(post_settlement_survivorship_trt_ctrl_contrast)%>%
+post_settlement_survivorship_trt_ctrl_contrast_table<-as.data.frame(post_settlement_survivorship_trt_ctrl_contrast_week)%>%
   rename(`Contrast`=contrast,
          `Estimate`=estimate,
          `SE`=SE,
@@ -800,14 +802,13 @@ post_settlement_survivorship_trt_ctrl_contrast_table<-as.data.frame(post_settlem
   mutate(`p-value`=case_when(`p-value`<0.001~"<0.001",
                              TRUE~sprintf("%.3f",trunc(`p-value`*1000)/1000)))
 
-
 post_settlement_survivorship_trt_ctrl_contrast_table_word<-flextable(post_settlement_survivorship_trt_ctrl_contrast_table)%>%
   theme_booktabs()%>%
   colformat_double(j=c("Estimate","SE","z-ratio"),digits=3)%>%
-  add_footer_lines(values="Dunnett-adjusted comparisons of the post-settlement survivorship trend for each elevated temperature treatment (28–38°C) against the control (27°C). Estimates represent differences in the change in log odds of survivorship per week.")%>%
+  add_footer_lines(values="Dunnett-adjusted comparisons of recruit survivorship at 24 weeks between each elevated temperature treatment (28–38°C) and the control (27°C). Estimates represent differences in log odds of survivorship.")%>%
   flextable::font(fontname="Times New Roman",part="all")%>%
   fontsize(size=12,part="all")%>%
-  set_caption("Table S14. Dunnett-adjusted comparisons of post-settlement survivorship trends among temperature treatments.")%>%
+  set_caption("Table S14. Dunnett-adjusted comparisons of recruit survivorship at 24 weeks between temperature treatments and the control.")%>%
   bold(part="header")%>%
   align(align="center",part="all")%>%
   align(j="Contrast",align="left",part="all")%>%
@@ -817,4 +818,162 @@ post_settlement_survivorship_trt_ctrl_contrast_table_word
 
 save_as_docx(post_settlement_survivorship_trt_ctrl_contrast_table_word,
              path="output/post_settlement_survivorship_trt_ctrl_contrast_table.docx")
+
+post_settlement_survivorship_pred_week<-summary(post_settlement_survivorship_emm_week,type="response")%>%
+  as.data.frame()
+
+post_settlement_survivorship_table_week<-post_settlement_survivorship_pred_week%>%
+  mutate(survivorship=round(prob*100,1))%>%
+  mutate(lower_CI=round(asymp.LCL*100,1))%>%
+  mutate(upper_CI=round(asymp.UCL*100,1))%>%
+  #mutate(comparison=case_when(
+    #treatment=="27"~"Control",
+    #prob>prob[treatment=="27"]~"Higher",
+    #TRUE~"Lower"))%>%
+  select(treatment,survivorship,lower_CI,upper_CI)%>% #,comparison
+  rename(`Treatment (°C)`=treatment,
+         `Survivorship (%)`=survivorship,
+         `Lower 95% CI`=lower_CI,
+         `Upper 95% CI`=upper_CI)
+         #`Compared to control`=comparison)
+
+post_settlement_survivorship_table_week
+
+post_settlement_survivorship_table_week_word<-flextable(post_settlement_survivorship_table_week)%>%
+  theme_booktabs()%>%
+  add_footer_lines(values="Model predicted recruit survivorship from week 1 to week 24")%>%
+  flextable::font(fontname="Times New Roman",part="all")%>%
+  fontsize(size=12,part="all")%>%
+  set_caption("Predicted recruit survivorship at 24 weeks across temperature treatments.")%>%
+  bold(part="header")%>%
+  align(align="center",part="all")%>%
+  autofit()
+
+post_settlement_survivorship_table_week_word
+
+save_as_docx(post_settlement_survivorship_table_week_word,
+             path="output/post_settlement_survivorship_table_week.docx")
 ```
+
+
+# Recruit Production 
+## Statistical Analysis
+
+```{r}
+#settlement
+initial_settlement_model<-MASS::glm.nb(spat~as.factor(treatment),data=initial_settlement)
+summary(initial_settlement_model)
+
+initial_settlement_emm<-emmeans(initial_settlement_model,~treatment)
+
+initial_settlement_pred_link<-summary(initial_settlement_emm)%>%
+  as.data.frame()
+
+
+#recruit survivorship
+post_settlement_survivorship_model_week<-glmmTMB(cbind(alive,dead)~treatment,family="betabinomial",data=post_settlement_survivorship_week)
+summary(post_settlement_survivorship_model_week)
+
+post_settlement_survivorship_emm_week<-emmeans(post_settlement_survivorship_model_week,~treatment)
+
+post_settlement_survivorship_pred_link<-summary(post_settlement_survivorship_emm_week)%>%
+  as.data.frame()
+
+```
+
+```{r}
+set.seed(123)
+
+recruit_production_pred<-data.frame(
+  treatment=initial_settlement_pred_link$treatment,
+  production=NA,
+  SE=NA,
+  lower_CI=NA,
+  upper_CI=NA)
+
+for(i in 1:nrow(initial_settlement_pred_link)){
+
+  settlement<-rnorm(10000,mean=initial_settlement_pred_link$emmean[i],
+                   sd=initial_settlement_pred_link$SE[i])
+  settlement<-exp(settlement) #log scale
+
+  survival<-rnorm(10000,mean=post_settlement_survivorship_pred_link$emmean[i],
+                 sd=post_settlement_survivorship_pred_link$SE[i])
+  survival<-plogis(survival) #logit scale
+
+  production<-settlement*survival
+
+  mean_settlement<-exp(initial_settlement_pred_link$emmean[i]) #log scale
+  mean_survival<-plogis(post_settlement_survivorship_pred_link$emmean[i]) #logit scale
+
+  recruit_production_pred$production[i]<-mean_settlement*mean_survival
+  recruit_production_pred$SE[i]<-sd(production)
+  recruit_production_pred$lower_CI[i]<-quantile(production,0.025) #lower 95% CI
+  recruit_production_pred$upper_CI[i]<-quantile(production,0.975) #upper 95% CI
+}
+
+recruit_production_pred<-recruit_production_pred%>%
+  mutate(treatment=as.factor(treatment))%>%
+  arrange(treatment)
+
+recruit_production_pred
+```
+
+## Plot
+
+```{r}
+recruit_production_plot<-ggplot()+
+  geom_point(data=recruit_production_pred,
+             aes(treatment,production, color=treatment),size=2)+
+  geom_errorbar(data=recruit_production_pred,
+                aes(treatment, color=treatment, ymin=lower_CI,ymax=upper_CI),
+                width=0.2)+
+  xlab("Temperature Treatment (°C)")+
+  ylab("Estimated Recruit Production")+
+  theme_classic(base_size=8)+
+  theme(legend.position = "none")
+  
+
+recruit_production_plot
+
+ggsave("output/recruit_production_plot.pdf",
+       plot=recruit_production_plot,
+       width=5.5,height=3.5,units="in")
+
+combined_figure_4_plot <-plot_grid(post_settlement_survivorship_plot,recruit_production_plot,
+                             nrow=1,ncol=2,labels=c("A","B"),
+                             hjust=c(-0.5,0.5),align="hv",scale=0.9)
+
+combined_figure_4_plot
+
+ggsave("output/combined_figure_4.pdf",
+       plot=combined_figure_4_plot,
+       width=7.2,height=3.5,units="in")
+```
+
+## Table
+
+```{r}
+recruit_production_table<-recruit_production_pred%>%
+  rename(`Treatment (°C)`=treatment,
+         `Production`=production,
+         `Lower 95% CI`=lower_CI,
+         `Upper 95% CI`=upper_CI)
+
+recruit_production_table_word<-flextable(recruit_production_table)%>%
+  theme_booktabs()%>%
+  colformat_double(j=c("Production","SE","Lower 95% CI","Upper 95% CI"),digits=3)%>%
+  add_footer_lines(values="Estimated recruit production was calculated by multiplying model predicted settlement and recruit survivorship.")%>%
+  flextable::font(fontname="Times New Roman",part="all")%>%
+  fontsize(size=12,part="all")%>%
+  set_caption("Estimated recruit production at 24 weeks across temperature treatments.")%>%
+  bold(part="header")%>%
+  align(align="center",part="all")%>%
+  autofit()
+
+recruit_production_table_word
+
+save_as_docx(recruit_production_table_word,
+             path="output/recruit_production_table.docx")
+```
+

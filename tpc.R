@@ -12,11 +12,12 @@ library(flextable)
 library(officer)
 
 #RStudio Version 2026.01.2+418 (2026.01.2+418)
-#to use rTPC with all equations we need to install from github. first install pak (agree to install the "remotes" dependency), then install rTPC via github.
-install.packages("pak")
-library("pak")
-pak::pak("padpadpadpad/rTPC")
+#to use rTPC with all equations we need to install from github. first install remotes (agree to install the "remotes" dependency), then install rTPC via github.
+install.packages("remotes")
+library("remotes")
+remotes::install_github("padpadpadpad/rTPC", auth_token=NULL, force = TRUE)
 library(rTPC)
+packageVersion("rTPC")
 
 ############# FORMAT INPUT DATA ################################# #####
 
@@ -155,16 +156,16 @@ x_positions_3 <- c(34,38)
 
 quartz(w=5.5,h=3.5)
 
-ggplot(data) +
+initial_settlement_tpc_plot <- ggplot(data) +
   geom_jitter(aes(temp, rate, color = as.factor(temp)), height = 0, width = 0.2) +
   geom_line(aes(temp, rate), data = predicted, linewidth = 1) +
   geom_hline(aes(yintercept = 1.041667), linetype="dashed", size=0.5)+
   scale_x_continuous(breaks=seq(27,38,1)) +
-  xlab("Temperature (°C)") +
-  ylab("Settled Juveniles (1 Week)") +
+  xlab("Temperature Treatment (°C)") +
+  ylab("Individual Polyps (1 Week)") +
   theme_classic(base_size = 8) +
   theme(legend.position = "none") +
-  annotate("text",27,15,label="Treatment p<0.001",hjust=0, size=2.98) +
+  annotate("text",27,15,label="Temperature Treatment p<0.001",hjust=0, size=2.98) +
   annotate("text",27,14,label="Thermal Optimum 33.778°C",hjust=0, size=2.98) +
   annotate("segment", x = topt, y = topt_y + 3, xend = topt, yend = 3.8, linewidth = 0.4,
            arrow = arrow(length = unit(0.18, "cm"))) +
@@ -173,3 +174,9 @@ ggplot(data) +
   map(x_positions_1, ~annotate("text", .x, -1, label="***", size=5))+
   map(x_positions_2, ~annotate("text", .x, -1, label="**", size=5))+
   map(x_positions_3, ~annotate("text", .x, -1, label="*", size=5))
+
+initial_settlement_tpc_plot
+
+ggsave("output/initial_settlement_tpc_plot.pdf",
+       plot=initial_settlement_tpc_plot,
+       width=5.5,height=3.5,units="in")
