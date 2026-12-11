@@ -7,5 +7,5 @@ Data and code associated with:
 
 <sup>1</sup> Hawaiʻi Institute of Marine Biology, Kāneʻohe, HI   
 
-The file analysis.R contains code associated with this project, including data preparation, temperature profiles, larval survivorship, larval settlement, and spat survivorship. 
+The file analysis.R contains code associated with this project, including data preparation, temperature profiles, larval survivorship, larval settlement, recruit survivorship, and estimated recruit production. 
 Additionally, the file tpc.R contains the thermal performance curve code used in this project. These processed files are available in the data directory.
